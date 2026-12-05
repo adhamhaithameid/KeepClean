@@ -36,7 +36,6 @@
 		62349FE27421C8BF948D78D3 /* InputMonitoringDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0066984E90B5312BC89D12 /* InputMonitoringDetectorTests.swift */; };
 		62CDC13D9078EE2AB4F7539B /* AppDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45843B570E17EDA10528B0C4 /* AppDelegateTests.swift */; };
 		64F190AA8A2C8180A6388B69 /* EmergencyStopShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59784F032055B0EB3E65D6EF /* EmergencyStopShortcut.swift */; };
-		66678A02EB035B7E8B87695F /* FitWindow in Frameworks */ = {isa = PBXBuildFile; productRef = 6FB5E919546375FA70B2B47D /* FitWindow */; };
 		676D493AA505FB7F002F0FDC /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AA9F1C0078DB4BD462756E /* AppSettings.swift */; };
 		6A4FD540B635B0A978E2FB05 /* EmergencyStopShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59784F032055B0EB3E65D6EF /* EmergencyStopShortcut.swift */; };
 		6ACD020040B9814BA8E6AD67 /* KeepCleanBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347A450BFCD9355DE0C06418 /* KeepCleanBranding.swift */; };
@@ -97,7 +96,6 @@
 
 /* Begin PBXFileReference section */
 		039CCEF8F6D399AF417192D9 /* SettingsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabView.swift; sourceTree = "<group>"; };
-		077D66709BA932F6B14BA3CE /* FitWindow */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FitWindow; path = ../FitWindow; sourceTree = SOURCE_ROOT; };
 		109F2A78FBA4D3FDF39CF91F /* TimeProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeProviding.swift; sourceTree = "<group>"; };
 		14D233679998269656089ABC /* SystemSettingsLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSettingsLinkTests.swift; sourceTree = "<group>"; };
 		1EA587553C9332119C83BCE2 /* LiveBuiltInInputController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveBuiltInInputController.swift; sourceTree = "<group>"; };
@@ -159,7 +157,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				03112D6F7D89173FD6C4B4F0 /* UserNotifications.framework in Frameworks */,
-				66678A02EB035B7E8B87695F /* FitWindow in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -273,18 +270,9 @@
 				F43111AC257F01E7EBA574C8 /* KeepCleanHelper */,
 				643201234C36DF94A9D3603B /* KeepCleanTests */,
 				D36CCC2257FDCABA3E0B4C98 /* KeepCleanUITests */,
-				DAA844757C7DA7F32D2CA7CC /* Packages */,
 				17EACD946B7F19C798151FC2 /* Frameworks */,
 				83602E6A946FF40A2203D7C0 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		DAA844757C7DA7F32D2CA7CC /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				077D66709BA932F6B14BA3CE /* FitWindow */,
-			);
-			name = Packages;
 			sourceTree = "<group>";
 		};
 		DBF045B715E30D82D4DD4702 /* Views */ = {
@@ -396,7 +384,6 @@
 			);
 			name = KeepClean;
 			packageProductDependencies = (
-				6FB5E919546375FA70B2B47D /* FitWindow */,
 			);
 			productName = KeepClean;
 			productReference = 81AD6CBB4AB4D8FD272B2F36 /* KeepClean.app */;
@@ -431,9 +418,6 @@
 			);
 			mainGroup = D95CCD3FF5210B5E14773426;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				D767D6CBCEFDCF167D45687E /* XCLocalSwiftPackageReference "../FitWindow" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 83602E6A946FF40A2203D7C0 /* Products */;
 			projectDirPath = "";
@@ -933,20 +917,6 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		D767D6CBCEFDCF167D45687E /* XCLocalSwiftPackageReference "../FitWindow" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../FitWindow;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		6FB5E919546375FA70B2B47D /* FitWindow */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = FitWindow;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 10CE01417F32EA2EADFEAE97 /* Project object */;
 }

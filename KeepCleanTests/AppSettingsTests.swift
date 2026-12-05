@@ -20,8 +20,8 @@ final class AppSettingsTests: XCTestCase {
         let settings = AppSettings(userDefaults: defaults)
         settings.fullCleanDurationSeconds = 999
 
-        XCTAssertEqual(settings.fullCleanDurationSeconds, 180)
-        XCTAssertEqual(AppSettings(userDefaults: defaults).fullCleanDurationSeconds, 180)
+        XCTAssertEqual(settings.fullCleanDurationSeconds, 300)
+        XCTAssertEqual(AppSettings(userDefaults: defaults).fullCleanDurationSeconds, 300)
     }
 
     func testDurationClampsMinimumAndPersists() {
