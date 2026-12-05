@@ -18,10 +18,6 @@ settings:
     GENERATE_INFOPLIST_FILE: NO
     MACOSX_DEPLOYMENT_TARGET: "13.0"
 
-packages:
-  FitWindow:
-    path: ../FitWindow
-
 targets:
   KeepClean:
     type: application
@@ -52,7 +48,6 @@ targets:
     dependencies:
       - target: KeepCleanHelper
       - sdk: UserNotifications.framework
-      - package: FitWindow
     postBuildScripts:
       - name: Copy App Resources & Fix Icon
         script: |
