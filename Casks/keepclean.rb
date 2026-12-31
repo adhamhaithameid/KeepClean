@@ -4,11 +4,11 @@ cask "keepclean" do
 
   url "https://github.com/adhamhaithameid/KeepClean/releases/download/v#{version}/KeepClean-universal.dmg"
   name "KeepClean"
-  desc "Disable the built-in keyboard and trackpad while cleaning your Mac"
+  desc "Disable the built-in keyboard and trackpad while cleaning"
   homepage "https://keepclean.adhamhaithameid.is-a.dev/"
 
   auto_updates true
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "KeepClean.app"
 
