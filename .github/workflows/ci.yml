@@ -38,6 +38,14 @@ jobs:
       # Hosted runners have UI automation enabled; developer Macs ask for a password.
       - name: UI tests
         run: |
+          # TEMPORARY: sample the app while it is busy, to find the Intel stall.
+          (for i in $(seq 1 120); do
+             sleep 5
+             p=$(pgrep -x KeepClean | head -1) || continue
+             c=$(ps -o %cpu= -p "$p" | cut -d. -f1 | tr -d ' ')
+             if [ "${c:-0}" -gt 50 ] && [ ! -f busy.sample ]; then sample "$p" 3 -file busy.sample >/dev/null 2>&1; echo "cpu=$c" >busy.cpu; fi
+           done) &
+          trap 'cat busy.cpu 2>/dev/null; [ -f busy.sample ] && sed -n "/Call graph/,/Binary Images/p" busy.sample | head -250' EXIT
           xcodebuild test \
             -project KeepClean.xcodeproj -scheme KeepClean \
             -destination 'platform=macOS' \
