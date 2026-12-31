@@ -2,6 +2,25 @@
 
 All notable changes to KeepClean are documented here.
 
+## 1.1.0
+
+### Added
+
+- Stats tab: level, day streak, 7-day chart, achievements, history. Keyboard-only sessions now count.
+- Siri and Shortcuts actions (macOS 13+).
+- Weekly cleaning reminder and achievement notifications.
+- In-app updates (Sparkle); automatic checks are opt-in.
+- Cleaning menu with keyboard shortcuts; ⌘1–⌘4 switch tabs.
+- Universal, Apple silicon and Intel downloads, a `.pkg`, a Homebrew cask and an install script.
+- macOS 12 Monterey support.
+
+### Fixed
+
+- The keyboard could stay locked if a permission was revoked mid-session.
+- Notifications did not appear while the app was in front.
+- Error messages vanished after 4 seconds instead of 8.
+- CI reported success even when the build or tests failed.
+
 ## 1.0.0
 
 **First public release.**

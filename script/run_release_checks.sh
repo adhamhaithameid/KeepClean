@@ -69,7 +69,7 @@ verify_release_app_footprint() {
   [[ -f "$release_app/Contents/Resources/KeepClean.icns" ]]
   [[ -f "$release_app/Contents/Resources/brand-mark.png" ]]
   icon_file="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$release_app/Contents/Info.plist")"
-  [[ "$icon_file" == "KeepClean.icns" ]]
+  [[ "$icon_file" == "KeepClean" ]]
   /usr/bin/codesign --verify --deep --strict "$release_app"
 
   bundle_kb="$(du -sk "$release_app" | awk '{ print $1 }')"

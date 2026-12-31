@@ -2,6 +2,7 @@
 .build
 .derived-data
 .derived-data-release
+.wrangler
 .swift-build
 .logic-checks
 .release-checks

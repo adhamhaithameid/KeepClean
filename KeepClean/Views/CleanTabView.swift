@@ -69,15 +69,6 @@ struct CleanTabView: View {
                     .allowsHitTesting(false)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // ⌘K shortcut
-            .keyboardShortcut("k", modifiers: .command)
-            // ⌘R repeat last session (#14)
-            .background(
-                Button("") { model.repeatLastSession() }
-                    .keyboardShortcut("r", modifiers: .command)
-                    .opacity(0).allowsHitTesting(false)
-            )
-
             // FAQ (#18)
             if model.allPermissionsGranted {
                 faqDisclosure
@@ -406,7 +397,7 @@ struct CleanTabView: View {
     // MARK: - Timer Display (#3 dual rings, #13 red pulse)
 
     private func timerDisplay(remaining: Int) -> some View {
-        let total = model.settings.fullCleanDurationSeconds
+        let total = model.timedDurationSeconds
         let progress = total > 0 ? Double(remaining) / Double(total) : 0.0
         let urgent = remaining <= 10
         let timeStr = String(format: "%d:%02d", remaining / 60, remaining % 60)

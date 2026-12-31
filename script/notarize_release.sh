@@ -7,14 +7,9 @@ RELEASE_DIR="$ROOT_DIR/release"
 DMG_ROOT="$RELEASE_DIR/.dmg-root"
 NOTARY_LOG_DIR="$RELEASE_DIR/notary-logs"
 
-version_from_project() {
-  awk '/MARKETING_VERSION:/ { print $2; exit }' "$ROOT_DIR/project.yml"
-}
-
-VERSION="$(version_from_project)"
 RELEASE_APP="$RELEASE_DIR/$APP_NAME.app"
-ZIP_PATH="$RELEASE_DIR/$APP_NAME-$VERSION-macOS.zip"
-DMG_PATH="$RELEASE_DIR/$APP_NAME-$VERSION-macOS.dmg"
+ZIP_PATH="$RELEASE_DIR/$APP_NAME-universal.zip"
+DMG_PATH="$RELEASE_DIR/$APP_NAME-universal.dmg"
 CHECKSUM_PATH="$RELEASE_DIR/SHA256SUMS.txt"
 
 DEVELOPER_ID_APPLICATION="${DEVELOPER_ID_APPLICATION:-}"
@@ -56,24 +51,6 @@ rebuild_archives() {
     "$DMG_PATH" >/dev/null
 }
 
-sign_release_app() {
-  /usr/bin/codesign \
-    --force \
-    --sign "$DEVELOPER_ID_APPLICATION" \
-    --timestamp \
-    --options runtime \
-    "$RELEASE_APP/Contents/Helpers/KeepCleanHelper"
-
-  /usr/bin/codesign \
-    --force \
-    --sign "$DEVELOPER_ID_APPLICATION" \
-    --timestamp \
-    --options runtime \
-    "$RELEASE_APP"
-
-  /usr/bin/codesign --verify --deep --strict "$RELEASE_APP"
-}
-
 submit_for_notarization() {
   local artifact_path="$1"
   local label="$2"
@@ -93,7 +70,7 @@ staple_artifact() {
 require_env
 verify_signing_identity
 
-"$ROOT_DIR/script/make_installers.sh" >/dev/null
+SIGN_IDENTITY="$DEVELOPER_ID_APPLICATION" "$ROOT_DIR/script/make_installers.sh" >/dev/null
 
 if [[ ! -d "$RELEASE_APP" ]]; then
   echo "Expected release app at $RELEASE_APP, but it was not created." >&2
@@ -102,8 +79,6 @@ fi
 
 mkdir -p "$NOTARY_LOG_DIR"
 
-sign_release_app
-rebuild_archives
 
 submit_for_notarization "$ZIP_PATH" "zip"
 staple_artifact "$RELEASE_APP"
@@ -113,7 +88,7 @@ submit_for_notarization "$DMG_PATH" "dmg"
 staple_artifact "$DMG_PATH"
 
 spctl --assess --type execute --verbose=4 "$RELEASE_APP"
-shasum -a 256 "$ZIP_PATH" "$DMG_PATH" >"$CHECKSUM_PATH"
+(cd "$RELEASE_DIR" && shasum -a 256 *.dmg *.zip *.pkg >SHA256SUMS.txt)
 
 echo "Notarized release artifacts:"
 echo "  $RELEASE_APP"

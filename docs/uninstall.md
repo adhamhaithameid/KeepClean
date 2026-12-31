@@ -8,6 +8,8 @@ If KeepClean is open, close the window. It fully quits automatically.
 
 ## 2. Delete the App
 
+Installed with Homebrew: `brew uninstall --zap --cask keepclean`. Otherwise:
+
 Drag `KeepClean.app` from your **Applications** folder to the Trash.
 
 ## 3. Remove Permissions (Optional)
@@ -20,7 +22,7 @@ If you want to clean up the permission entries:
 
 ## 4. Remove Preferences (Optional)
 
-KeepClean stores a small preferences file with your timer duration and auto-start setting. To remove it:
+KeepClean stores a small preferences file with your settings and cleaning stats. To remove it:
 
 ```bash
 defaults delete com.adhamhaithameid.keepclean

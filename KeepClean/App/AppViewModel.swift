@@ -2,7 +2,6 @@ import AppKit
 @preconcurrency import ApplicationServices
 import Combine
 import Foundation
-import UserNotifications
 import os.log
 import os.signpost
 
@@ -39,6 +38,12 @@ final class AppViewModel: ObservableObject {
     private var permissionPollTask: Task<Void, Never>?
     private var undoTask: Task<Void, Never>?
 
+    /// Length of the running timed session; the setting may differ (Shortcuts, mid-session edits).
+    @Published private(set) var timedDurationSeconds = 0
+
+    /// Shorter manual locks are accidental toggles, not cleaning.
+    static let minimumRecordedSeconds = 5
+
     private let inputController: any BuiltInInputControlling
     private let helperLauncher: HelperProcessLauncher
     private let linkOpener: any LinkOpening
@@ -51,6 +56,8 @@ final class AppViewModel: ObservableObject {
     private var timedCountdownTask: Task<Void, Never>?
     private var autoStartTask: Task<Void, Never>?
     private var didHandleInitialLaunch = false
+    /// Set while a lock is being acquired: the UI, menus and Siri can all ask at once.
+    private var isAcquiringLock = false
 
     init(
         settings: AppSettings,
@@ -118,7 +125,8 @@ final class AppViewModel: ObservableObject {
         permissionPollTask?.cancel()
         permissionPollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(800))
+                let granted = self?.allPermissionsGranted ?? false
+                try? await Task.sleep(seconds: granted ? 3 : 0.8)
                 self?.refreshPermissions()
             }
         }
@@ -238,7 +246,27 @@ final class AppViewModel: ObservableObject {
         autoStartTask?.cancel()
         autoStartCountdownSecondsRemaining = nil
 
-        // Check current permission state
+        // Releasing comes first: it must work even if a permission was revoked mid-lock.
+        if let manualKeyboardLease {
+            self.manualKeyboardLease = nil
+            await manualKeyboardLease.release()
+            let startedAt = activeSession?.startedAt
+            lockCoordinator.clear()
+            activeSession = nil
+            statusMessage = await inputController.availabilitySummary()
+            showToast("Keyboard re-enabled.", isError: false)
+            if let startedAt {
+                let seconds = Int(Date().timeIntervalSince(startedAt))
+                if seconds >= Self.minimumRecordedSeconds {
+                    recordSession(mode: .keyboard, durationSeconds: seconds)
+                }
+            }
+            return
+        }
+
+        // A full clean already holds both devices; never stack a second lock on it.
+        guard activeSession == nil, !isAcquiringLock else { return }
+
         guard hasAccessibility else {
             showToast("Accessibility permission required. Click \"Grant\" above.", isError: true)
             return
@@ -248,16 +276,8 @@ final class AppViewModel: ObservableObject {
             return
         }
 
-        if let manualKeyboardLease {
-            await manualKeyboardLease.release()
-            self.manualKeyboardLease = nil
-            lockCoordinator.clear()
-            activeSession = nil
-            statusMessage = await inputController.availabilitySummary()
-            showToast("Keyboard re-enabled.", isError: false)
-            return
-        }
-
+        isAcquiringLock = true
+        defer { isAcquiringLock = false }
         do {
             let lease = try await inputController.lock(
                 target: .keyboard,
@@ -273,8 +293,8 @@ final class AppViewModel: ObservableObject {
 
     // MARK: - Timed Full Clean
 
-    func startTimedFullClean() async {
-        guard activeSession == nil else {
+    func startTimedFullClean(durationSeconds: Int? = nil) async {
+        guard activeSession == nil, !isAcquiringLock else {
             return
         }
 
@@ -292,15 +312,21 @@ final class AppViewModel: ObservableObject {
             return
         }
 
+        isAcquiringLock = true
+        defer { isAcquiringLock = false }
         do {
             let lease = try await inputController.lock(
                 target: .keyboardAndTrackpad,
                 onEmergencyStop: makeEmergencyStopHandler()
             )
             timedLease = lease
+            timedDurationSeconds = min(
+                max(durationSeconds ?? settings.fullCleanDurationSeconds,
+                    AppSettings.minimumDurationSeconds),
+                AppSettings.maximumDurationSeconds)
             let session = lockCoordinator.beginTimed(
                 target: .keyboardAndTrackpad,
-                durationSeconds: settings.fullCleanDurationSeconds,
+                durationSeconds: timedDurationSeconds,
                 owner: .app
             )
             activeSession = session
@@ -352,7 +378,7 @@ final class AppViewModel: ObservableObject {
         toastMessage = message
         toastIsError = isError
         toastDismissTask = Task {
-            try? await Task.sleep(for: .seconds(isError ? 8 : 3))
+            try? await Task.sleep(seconds: isError ? 8 : 3)
             guard !Task.isCancelled else { return }
             self.toastMessage = nil
         }
@@ -403,7 +429,7 @@ final class AppViewModel: ObservableObject {
                 await MainActor.run {
                     self.autoStartCountdownSecondsRemaining = remaining
                 }
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(seconds: 1)
             }
 
             guard !Task.isCancelled else { return }
@@ -434,6 +460,8 @@ final class AppViewModel: ObservableObject {
 
                 if remaining <= 0 {
                     await self.timedLease?.release()
+                    // Cancelled while releasing: that path already cleaned up.
+                    guard !Task.isCancelled else { return }
                     await MainActor.run {
                         self.timedLease = nil
                         self.finishTimedSession()
@@ -441,14 +469,14 @@ final class AppViewModel: ObservableObject {
                     return
                 }
 
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(seconds: 1)
             }
         }
     }
 
     private func finishTimedSession() {
         timedCountdownTask?.cancel()
-        let duration = settings.fullCleanDurationSeconds
+        let duration = timedDurationSeconds
         remainingTimedLockSeconds = nil
         helperProcess = nil
         lockCoordinator.clear()
@@ -456,8 +484,7 @@ final class AppViewModel: ObservableObject {
         statusMessage = "Done! Input re-enabled."
         showToast("Cleaning session completed.", isError: false)
 
-        // #10 record history
-        settings.recordCompletedSession(mode: .timed, durationSeconds: duration)
+        recordSession(mode: .timed, durationSeconds: duration)
         // #7 confetti — ConfettiBurst observes this via onChange and animates itself
         showConfetti = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { self.showConfetti = false }
@@ -469,6 +496,19 @@ final class AppViewModel: ObservableObject {
         playSound("Glass")
 
         sessionLog.info("Timed session finished, duration=\(duration)s")
+    }
+
+    /// Stores a finished session and announces any achievement it unlocked.
+    private func recordSession(mode: AppSettings.CleanMode, durationSeconds: Int) {
+        let before = Set(settings.progress.unlocked())
+        settings.recordCompletedSession(mode: mode, durationSeconds: durationSeconds)
+        for achievement in settings.progress.unlocked() where !before.contains(achievement) {
+            showToast("Achievement unlocked: \(achievement.title)", isError: false)
+            if settings.notificationsEnabled {
+                NotificationService.shared.post(
+                    title: "Achievement unlocked", body: achievement.title)
+            }
+        }
     }
 
     // MARK: - #8 Dock Badge
@@ -490,22 +530,27 @@ final class AppViewModel: ObservableObject {
     // MARK: - #12 System Notifications
 
     func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) {
-            granted, _ in
-            DispatchQueue.main.async { self.settings.notificationsEnabled = granted }
+        NotificationService.shared.requestPermission { [settings] granted in
+            settings.notificationsEnabled = granted
+        }
+    }
+
+    func setWeeklyReminder(_ enabled: Bool) {
+        guard enabled else {
+            NotificationService.shared.setWeeklyReminder(false)
+            return
+        }
+        NotificationService.shared.requestPermission { [settings] granted in
+            settings.weeklyReminderEnabled = granted
+            NotificationService.shared.setWeeklyReminder(granted)
         }
     }
 
     private func postCompletionNotification() {
         guard settings.notificationsEnabled else { return }
-        let content = UNMutableNotificationContent()
-        content.title = "KeepClean ✓"
-        content.body = "Your cleaning session is done. Input has been re-enabled."
-        content.sound = .default
-        let req = UNNotificationRequest(
-            identifier: UUID().uuidString,
-            content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(req)
+        NotificationService.shared.post(
+            title: "KeepClean ✓",
+            body: "Your cleaning session is done. Input has been re-enabled.")
     }
 
     // MARK: - #13 3-Second Undo Window
@@ -514,7 +559,7 @@ final class AppViewModel: ObservableObject {
         undoTask?.cancel()
         undoPendingMode = mode
         undoTask = Task {
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(seconds: 3)
             guard !Task.isCancelled else { return }
             await MainActor.run { self.undoPendingMode = nil }
         }

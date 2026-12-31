@@ -60,9 +60,9 @@ final class MenuBarController {
 
 // MARK: - Obj-C bridgeable proxy
 
-// @unchecked Sendable is safe here because MenuBarProxy only touches
-// NSApp and NSWindow from the main thread (called by NSMenu/button action).
-private final class MenuBarProxy: NSObject, @unchecked Sendable {
+// Menu and button actions arrive on the main thread.
+@MainActor
+private final class MenuBarProxy: NSObject {
     static let shared = MenuBarProxy()
 
     @objc func showWindow() {

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeepClean: lock your MacBook keyboard and trackpad while you clean</title>
+  <meta name="description" content="Free macOS app that locks the built-in keyboard, or keyboard and trackpad on a timer, so you can wipe your MacBook. macOS 12+, Apple silicon and Intel.">
+  <link rel="canonical" href="https://keepclean.adhamhaithameid.is-a.dev/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef5f4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1719">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KeepClean">
+  <meta property="og:url" content="https://keepclean.adhamhaithameid.is-a.dev/">
+  <meta property="og:title" content="KeepClean: lock your MacBook keyboard and trackpad while you clean">
+  <meta property="og:description" content="Free macOS app that locks the built-in keyboard, or keyboard and trackpad on a timer, so you can wipe your MacBook. macOS 12+, Apple silicon and Intel.">
+  <meta property="og:image" content="https://keepclean.adhamhaithameid.is-a.dev/assets/icon-512.png">
+  <meta property="og:image:alt" content="KeepClean app icon: a keycap and a broom on teal">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1.1.0">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=1.1.0">
+  <link rel="stylesheet" href="assets/styles.css?v=1.1.0">
+  <script src="assets/app.js?v=1.1.0" defer></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"KeepClean","softwareVersion":"1.1.0","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 12 or later","url":"https://keepclean.adhamhaithameid.is-a.dev/","downloadUrl":"https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-universal.dmg","image":"https://keepclean.adhamhaithameid.is-a.dev/assets/icon-512.png","description":"Free macOS app that locks the built-in keyboard, or keyboard and trackpad on a timer, so you can wipe your MacBook. macOS 12+, Apple silicon and Intel.","license":"https://polyformproject.org/licenses/noncommercial/1.0.0/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Adham Haitham Eid","url":"https://github.com/adhamhaithameid"}}
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="assets/icon-192.png?v=1.1.0" width="32" height="32" alt="">KeepClean</a>
+    <nav aria-label="Main">
+      <a href="#modes">Modes</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#questions">Questions</a>
+      <a href="https://github.com/adhamhaithameid/KeepClean">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="h1">
+    <img class="hero-icon" src="assets/icon-192.png?v=1.1.0" width="88" height="88" alt="KeepClean app icon">
+    <h1 id="h1">Wipe the keys.<br><em>Type nothing.</em></h1>
+    <p class="lead">KeepClean locks your MacBook's built-in keyboard, or keyboard and trackpad, while you clean it.</p>
+    <p class="actions">
+      <a class="btn primary" href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-universal.dmg">Download for Mac</a>
+      <a class="btn" href="#install">Other ways to install</a>
+    </p>
+    <p class="fine">Version 1.1.0. Free. macOS 12 Monterey or later, Apple silicon and Intel.</p>
+
+    <div class="demo" id="demo" data-state="idle">
+      <div class="kb" aria-hidden="true">
+              <div class="kr"><i class="w15">esc</i><i class="">1</i><i class="">2</i><i class="">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">0</i><i class="w15">delete</i></div>
+              <div class="kr"><i class="w15">tab</i><i class="">Q</i><i class="">W</i><i class="">E</i><i class="">R</i><i class="">T</i><i class="">Y</i><i class="">U</i><i class="">I</i><i class="">O</i><i class="">P</i><i class="w15">\</i></div>
+              <div class="kr"><i class="w18">caps</i><i class="">A</i><i class="">S</i><i class="">D</i><i class="">F</i><i class="">G</i><i class="">H</i><i class="">J</i><i class="">K</i><i class="">L</i><i class="w22">return</i></div>
+              <div class="kr"><i class="w23">shift</i><i class="">Z</i><i class="">X</i><i class="">C</i><i class="">V</i><i class="">B</i><i class="">N</i><i class="">M</i><i class="">,</i><i class="">.</i><i class="w27">shift</i></div>
+              <div class="kr"><i class="">fn</i><i class="">control</i><i class="">option</i><i class="w13 meta">&#8984;</i><i class="w5"></i><i class="w13 meta">&#8984;</i><i class="">option</i><i class="">&#9664;</i><i class="">&#9654;</i></div>
+        <div class="pad"><span>trackpad</span></div>
+        <div class="wipe"></div>
+      </div>
+      <div class="demo-bar" id="demo-bar" hidden>
+        <p id="demo-status" role="status">Try it. This demo locks only the drawing.</p>
+        <span class="count" id="demo-count" aria-hidden="true"></span>
+        <div class="demo-btns">
+          <button type="button" class="btn" data-lock="keys" aria-pressed="false">Lock keyboard</button>
+          <button type="button" class="btn" data-lock="full" aria-pressed="false">Full clean</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes" class="wrap" aria-labelledby="h-modes">
+    <h2 id="h-modes">Two ways to lock</h2>
+    <div class="modes">
+      <article>
+        <h3>Keyboard only</h3>
+        <p>The built-in keyboard stops responding. The trackpad stays active, so you unlock with one click when you finish.</p>
+        <p class="note">Start here.</p>
+      </article>
+      <article>
+        <h3>Full clean</h3>
+        <p>Keyboard and trackpad both lock on a timer. Set it from 15 to 300 seconds. Input comes back when the countdown ends.</p>
+        <p class="note">For the whole surface.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="stop" aria-labelledby="h-stop">
+    <div class="wrap">
+      <h2 id="h-stop">Need your Mac back now?</h2>
+      <p>Hold these four keys together for an emergency stop.</p>
+      <p class="chord"><kbd>Left &#8984;</kbd><span>+</span><kbd>Right &#8984;</kbd><span>+</span><kbd>1</kbd><span>+</span><kbd>0</kbd></p>
+    </div>
+  </section>
+
+  <section id="features" class="wrap split" aria-labelledby="h-feat">
+    <h2 id="h-feat">Also in the app</h2>
+    <dl class="list">
+      <div><dt>Siri and Shortcuts</dt><dd>Run KeepClean actions by voice or from your own shortcuts. Needs macOS 13 or later.</dd></div>
+      <div><dt>Notifications</dt><dd>Get notified by the app, with an optional weekly reminder to clean.</dd></div>
+      <div><dt>Stats and streaks</dt><dd>See your cleaning history, streaks and achievements. They stay on your Mac.</dd></div>
+      <div><dt>In-app updates</dt><dd>Update from inside the app. Automatic checks run only if you turn them on.</dd></div>
+      <div><dt>No analytics</dt><dd>The app does not track how you use it.</dd></div>
+    </dl>
+  </section>
+
+  <section id="permissions" class="wrap split" aria-labelledby="h-perm">
+    <div>
+      <h2 id="h-perm">Two permissions, asked once</h2>
+      <p class="sub">macOS treats watching the keyboard and blocking it as separate rights. You can revoke both in System Settings at any time.</p>
+    </div>
+    <dl class="list">
+      <div><dt>Accessibility</dt><dd>Lets the app intercept keyboard events. Without it, nothing can be locked.</dd></div>
+      <div><dt>Input Monitoring</dt><dd>Lets the app block those events. Without it, keys can still type.</dd></div>
+    </dl>
+  </section>
+
+  <section id="install" class="wrap" aria-labelledby="h-install">
+    <h2 id="h-install">Install KeepClean</h2>
+    <div class="install">
+      <div>
+        <h3>Disk image</h3>
+        <p>Open it and drag KeepClean to Applications.</p>
+        <p><a class="btn primary" href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-universal.dmg">Universal .dmg</a></p>
+        <ul class="files">
+          <li><a href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-arm64.dmg">Apple silicon .dmg</a></li>
+          <li><a href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-x86_64.dmg">Intel .dmg</a></li>
+          <li><a href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean.pkg">Installer .pkg</a></li>
+          <li><a href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Homebrew</h3>
+        <div class="cmd">
+          <pre tabindex="0" aria-label="Homebrew commands"><code id="c-brew">brew tap adhamhaithameid/keepclean https://github.com/adhamhaithameid/KeepClean
+brew install --cask keepclean</code></pre>
+          <button type="button" class="copy" data-copy="c-brew" hidden>Copy<span class="sr"> Homebrew commands</span></button>
+        </div>
+        <h3>Terminal</h3>
+        <div class="cmd">
+          <pre tabindex="0" aria-label="install script command"><code id="c-curl">curl -fsSL https://raw.githubusercontent.com/adhamhaithameid/KeepClean/main/script/install.sh | bash</code></pre>
+          <button type="button" class="copy" data-copy="c-curl" hidden>Copy<span class="sr"> install script command</span></button>
+        </div>
+        <p class="fine"><a href="https://github.com/adhamhaithameid/KeepClean/blob/main/script/install.sh">Read the script</a> before you run it.</p>
+      </div>
+    </div>
+
+    <div class="first" aria-labelledby="h-first">
+      <h3 id="h-first">First launch: macOS will stop you once</h3>
+      <p>KeepClean is not notarized by Apple, because it has no Apple Developer ID. To allow it:</p>
+      <ol>
+        <li>Open KeepClean once. macOS blocks it.</li>
+        <li>Go to <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>.</li>
+        <li>Choose <strong>Open Anyway</strong>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="questions" class="wrap split" aria-labelledby="h-q">
+    <h2 id="h-q">Questions</h2>
+    <div class="faq">
+      <details><summary>Can I lock myself out?</summary><p>Keyboard-only mode leaves the trackpad on. Full clean ends by itself after the timer. The emergency stop is Left Command, Right Command, 1 and 0.</p></details>
+      <details><summary>Does it lock external keyboards or mice?</summary><p>No. KeepClean targets the built-in keyboard and trackpad.</p></details>
+      <details><summary>Why does macOS warn me?</summary><p>The app is not notarized by Apple. Follow the first-launch steps above, or check the download against the SHA-256 checksums.</p></details>
+      <details><summary>Is it open source?</summary><p>The source is available to read, under the <a href="https://github.com/adhamhaithameid/KeepClean/blob/main/LICENSE.md">PolyForm Noncommercial 1.0.0</a> license. That license does not allow commercial use.</p></details>
+    </div>
+  </section>
+
+  <section id="stats" class="wrap stats" aria-labelledby="h-stats" hidden>
+    <h2 id="h-stats">On GitHub</h2>
+    <p id="stat-downloads" hidden><strong></strong> downloads</p>
+    <p id="stat-stars" hidden><strong></strong> stars</p>
+  </section>
+
+  <section class="wrap end" aria-labelledby="h-end">
+    <h2 id="h-end">Clean the keyboard you actually use.</h2>
+    <p class="actions">
+      <a class="btn primary" href="https://github.com/adhamhaithameid/KeepClean/releases/latest/download/KeepClean-universal.dmg">Download for Mac</a>
+      <a class="btn" href="https://buymeacoffee.com/adhamhaithameid">Buy me a coffee</a>
+    </p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <nav aria-label="Project">
+    <a href="https://github.com/adhamhaithameid/KeepClean">Source</a>
+    <a href="https://github.com/adhamhaithameid/KeepClean/releases">Releases</a>
+    <a href="https://github.com/adhamhaithameid/KeepClean/blob/main/docs/faq.md">FAQ</a>
+    <a href="https://github.com/adhamhaithameid/KeepClean/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+    <a href="https://github.com/adhamhaithameid/KeepClean/blob/main/docs/privacy.md">Privacy</a>
+    <a href="https://github.com/adhamhaithameid/KeepClean/blob/main/LICENSE.md">License</a>
+  </nav>
+  <p>Made by <a href="https://github.com/adhamhaithameid">Adham Haitham Eid</a>. Source available under PolyForm Noncommercial 1.0.0.</p>
+</footer>
+</body>
+</html>

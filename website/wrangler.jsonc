@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "keepclean",
+  "pages_build_output_dir": ".",
+  "compatibility_date": "2026-12-01"
+}

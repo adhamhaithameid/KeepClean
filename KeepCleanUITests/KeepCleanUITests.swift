@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 /// UI tests for KeepClean.
@@ -5,6 +6,7 @@ import XCTest
 /// All tests use the UITEST_MOCK_INPUT launch argument so the app skips
 /// real device access and jumps straight to the main tab UI
 /// (setup is also bypassed via the ephemeral UserDefaults suite).
+@MainActor
 final class KeepCleanUITests: XCTestCase {
 
     // MARK: - Clean Tab
@@ -53,14 +55,10 @@ final class KeepCleanUITests: XCTestCase {
         XCTAssertTrue(window.buttons["tab.settings"].waitForExistence(timeout: 30))
         window.buttons["tab.settings"].click()
 
-        // Duration value label (shows "60 seconds")
-        XCTAssertTrue(window.staticTexts["60 seconds"].waitForExistence(timeout: 5))
-
-        // Stepper
-        XCTAssertTrue(window.steppers["Choose how long full clean stays active."].exists)
-
-        // Auto-start toggle
-        XCTAssertTrue(window.checkBoxes["Start keyboard disable after opening the app"].exists)
+        // Duration value, stepper and auto-start toggle
+        XCTAssertTrue(window.staticTexts["settings.durationValue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(window.steppers["settings.durationStepper"].exists)
+        XCTAssertTrue(window.descendants(matching: .any)["settings.autoStartToggle"].exists)
     }
 
     func testSettingsTabShowsPermissionsSection() {
@@ -78,9 +76,10 @@ final class KeepCleanUITests: XCTestCase {
 
     func testAutoStartCountdownCanBeCanceled() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_MOCK_INPUT", "UITEST_AUTOSTART_ON"]
+        app.launchArguments += ["-UITEST_MOCK_INPUT", "YES", "-UITEST_AUTOSTART_ON", "YES"]
         app.launch()
         app.activate()
+        showWindow(app)
 
         let window = app.windows.element(boundBy: 0)
 
@@ -114,7 +113,7 @@ final class KeepCleanUITests: XCTestCase {
         XCTAssertTrue(window.buttons["tab.about"].waitForExistence(timeout: 30))
         window.buttons["tab.about"].click()
 
-        let versionPredicate = NSPredicate(format: "label BEGINSWITH 'Version '")
+        let versionPredicate = NSPredicate(format: "value BEGINSWITH 'Version ' OR label BEGINSWITH 'Version '")
         let versionLabel = window.staticTexts.matching(versionPredicate).firstMatch
         XCTAssertTrue(versionLabel.waitForExistence(timeout: 5))
     }
@@ -136,9 +135,21 @@ final class KeepCleanUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments.append("UITEST_MOCK_INPUT")
+        app.launchArguments += ["-UITEST_MOCK_INPUT", "YES"]
         app.launch()
         app.activate()
+        showWindow(app)
         return app
+    }
+
+    /// An app launched by XCUITest gets no "reopen" event, so SwiftUI shows no window.
+    /// Opening the running bundle sends that event.
+    private func showWindow(_ app: XCUIApplication) {
+        guard !app.windows.firstMatch.waitForExistence(timeout: 3),
+              let url = NSRunningApplication
+                  .runningApplications(withBundleIdentifier: "com.adhamhaithameid.keepclean")
+                  .first?.bundleURL
+        else { return }
+        NSWorkspace.shared.open(url)
     }
 }

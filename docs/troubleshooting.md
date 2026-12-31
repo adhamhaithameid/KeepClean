@@ -4,7 +4,7 @@
 
 This happens because KeepClean isn't notarized through the App Store:
 
-1. Right-click `KeepClean.app` → **Open** → click **Open** in the dialog.
+1. Try to open the app once, then open **System Settings → Privacy & Security** and click **Open Anyway**.
 2. If that doesn't work, go to **System Settings → Privacy & Security** and look for a message about KeepClean — click **Open Anyway**.
 
 ## The Setup Screen Doesn't Detect Input Monitoring
@@ -28,7 +28,7 @@ If you click **Disable Keyboard** but keys still type:
 
 ## The Timed Clean Didn't Start
 
-1. Open **Settings** and confirm the duration is between 15 and 180 seconds.
+1. Open **Settings** and confirm the duration is between 15 and 300 seconds.
 2. Make sure no other cleaning session is already active.
 3. Check that both Accessibility and Input Monitoring permissions are granted.
 
@@ -44,7 +44,7 @@ If you revoke either permission (or rebuild the app from source), KeepClean retu
 
 ## Still Not Working?
 
-[Open an issue](https://github.com/adhamhaithameid/keep-clean/issues) with:
+[Open an issue](https://github.com/adhamhaithameid/KeepClean/issues) with:
 - Your macOS version
 - What you tried
 - Any error messages shown in the app
