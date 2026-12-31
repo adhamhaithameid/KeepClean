@@ -28,6 +28,7 @@ Install with Homebrew:
 
 ```bash
 brew tap adhamhaithameid/keepclean https://github.com/adhamhaithameid/KeepClean
+brew trust --cask adhamhaithameid/keepclean/keepclean
 brew install --cask keepclean
 ```
 
