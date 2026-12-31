@@ -39,11 +39,12 @@ jobs:
       - name: UI tests
         run: |
           # On the hosted Intel VM, Apple's Metal loader aborts (MTLLoader sliceIDForDevice)
-          # when SwiftUI draws another tab, so the four tab-switching tests cannot run there.
+          # when SwiftUI draws another tab or an animated countdown, so those five tests cannot run there.
           skip=()
           if [[ "${{ matrix.runner }}" == *-intel ]]; then
             for t in testAboutTabShowsLinks testAboutTabShowsVersionText \
-              testSettingsTabShowsDurationAndAutoStartControls testSettingsTabShowsPermissionsSection; do
+              testSettingsTabShowsDurationAndAutoStartControls testSettingsTabShowsPermissionsSection \
+              testAutoStartCountdownCanBeCanceled; do
               skip+=("-skip-testing:KeepCleanUITests/KeepCleanUITests/$t")
             done
           fi
