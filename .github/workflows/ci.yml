@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         # Apple silicon, Intel, and the newest hosted macOS.
-        runner: [macos-15-intel] # TEMPORARY
+        runner: [macos-15, macos-15-intel, macos-26]
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -38,22 +38,6 @@ jobs:
       # Hosted runners have UI automation enabled; developer Macs ask for a password.
       - name: UI tests
         run: |
-          # TEMPORARY: sample the app every 6 s to find the Intel stall.
-          (for i in $(seq 1 70); do
-             sleep 6
-             p=$(pgrep -x KeepClean | head -1) || continue
-             echo "sample $i pid=$p cpu=$(ps -o %cpu= -p "$p" | tr -d ' ')" >>busy.log
-             sudo sample "$p" 1 -file "s$i.txt" >/dev/null 2>&1 || true
-           done) &
-          dump() {
-            cat busy.log 2>/dev/null
-            for f in $(ls s*.txt 2>/dev/null | head -14); do
-              echo "=== $f"
-              awk '/Call graph/{g=1;next} g && /Thread_/{n++} n==1' "$f" | head -45 | cut -c1-220
-            done
-            true
-          }
-          trap dump EXIT
           xcodebuild test \
             -project KeepClean.xcodeproj -scheme KeepClean \
             -destination 'platform=macOS' \

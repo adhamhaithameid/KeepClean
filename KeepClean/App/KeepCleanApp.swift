@@ -28,6 +28,9 @@ struct KeepCleanApp: App {
                     .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(replacing: .newItem) {}
+            // Nothing here sends a selection to a service. Filling this submenu also waits on
+            // the Shortcuts service, which stalls the app when that service does not answer.
+            CommandGroup(replacing: .systemServices) {}
             CommandMenu("Cleaning") {
                 Button(model.isKeyboardLocked ? "Re-enable Keyboard" : "Disable Keyboard") {
                     model.selectedTab = .clean
