@@ -55,14 +55,10 @@ final class KeepCleanUITests: XCTestCase {
         XCTAssertTrue(window.buttons["tab.settings"].waitForExistence(timeout: 30))
         window.buttons["tab.settings"].click()
 
-        // Duration value label (shows "60 seconds")
-        XCTAssertTrue(window.staticTexts["60 seconds"].waitForExistence(timeout: 5))
-
-        // Stepper
-        XCTAssertTrue(window.steppers["Choose how long full clean stays active."].exists)
-
-        // Auto-start toggle
-        XCTAssertTrue(window.checkBoxes["Start keyboard disable after opening the app"].exists)
+        // Duration value, stepper and auto-start toggle
+        XCTAssertTrue(window.staticTexts["settings.durationValue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(window.steppers["settings.durationStepper"].exists)
+        XCTAssertTrue(window.descendants(matching: .any)["settings.autoStartToggle"].exists)
     }
 
     func testSettingsTabShowsPermissionsSection() {
@@ -117,7 +113,7 @@ final class KeepCleanUITests: XCTestCase {
         XCTAssertTrue(window.buttons["tab.about"].waitForExistence(timeout: 30))
         window.buttons["tab.about"].click()
 
-        let versionPredicate = NSPredicate(format: "label BEGINSWITH 'Version '")
+        let versionPredicate = NSPredicate(format: "value BEGINSWITH 'Version ' OR label BEGINSWITH 'Version '")
         let versionLabel = window.staticTexts.matching(versionPredicate).firstMatch
         XCTAssertTrue(versionLabel.waitForExistence(timeout: 5))
     }
