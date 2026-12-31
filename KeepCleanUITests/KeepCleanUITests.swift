@@ -6,6 +6,7 @@ import XCTest
 /// All tests use the UITEST_MOCK_INPUT launch argument so the app skips
 /// real device access and jumps straight to the main tab UI
 /// (setup is also bypassed via the ephemeral UserDefaults suite).
+@MainActor
 final class KeepCleanUITests: XCTestCase {
 
     // MARK: - Clean Tab
