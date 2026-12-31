@@ -68,12 +68,13 @@ extension View {
 
 struct ShimmerModifier: ViewModifier {
     var active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: CGFloat = -1
 
     func body(content: Content) -> some View {
         content
             .overlay {
-                if active {
+                if active && !reduceMotion {
                     GeometryReader { geo in
                         LinearGradient(
                             colors: [
@@ -117,6 +118,7 @@ extension View {
 
 struct ConfettiBurst: View {
     var active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var particles: [ConfettiParticle] = []
 
     struct ConfettiParticle: Identifiable {
@@ -145,7 +147,7 @@ struct ConfettiBurst: View {
         }
         .allowsHitTesting(false)
         .onChange(of: active) { nowActive in
-            guard nowActive else {
+            guard nowActive, !reduceMotion else {
                 particles = []
                 return
             }
@@ -309,5 +311,16 @@ struct PermissionRevokedInterstitialView: View {
         }
         .padding(32)
         .frame(width: 520, height: 520)
+    }
+}
+
+extension View {
+    /// Number-flip transition where the OS has it (macOS 13+).
+    @ViewBuilder func numericTransition() -> some View {
+        if #available(macOS 13.0, *) {
+            contentTransition(.numericText())
+        } else {
+            self
+        }
     }
 }

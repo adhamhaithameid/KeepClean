@@ -27,6 +27,11 @@ struct RootTabsView: View {
                             )
                             .id(AppTab.clean)
 
+                    case .stats:
+                        StatsTabView(settings: model.settings)
+                            .transition(.opacity)
+                            .id(AppTab.stats)
+
                     case .settings:
                         SettingsTabView(
                             settings: model.settings,
@@ -64,6 +69,7 @@ struct RootTabsView: View {
             // Toast overlay
             if let toast = model.toastMessage {
                 toastView(message: toast, isError: model.toastIsError)
+                    .id(toast)
                     .padding(20)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                     .animation(
@@ -71,19 +77,6 @@ struct RootTabsView: View {
             }
         }
         .task { model.handleInitialAppearance() }
-        .background {
-            Button("") { model.selectedTab = .settings }
-                .keyboardShortcut(",", modifiers: .command)
-                .opacity(0).allowsHitTesting(false)
-        }
-        .background {
-            Button("") {
-                model.selectedTab = .clean
-                Task { await model.startTimedFullClean() }
-            }
-            .keyboardShortcut("f", modifiers: .command)
-            .opacity(0).allowsHitTesting(false)
-        }
         .tint(KeepCleanPalette.teal)
     }
 
@@ -105,13 +98,6 @@ struct RootTabsView: View {
                 }
         }
         .frame(maxWidth: .infinity, alignment: .center)
-        // #25 ⌘, opens Settings
-        .background(
-            Button("") { model.selectedTab = .settings }
-                .keyboardShortcut(",", modifiers: .command)
-                .opacity(0)
-                .allowsHitTesting(false)
-        )
     }
 
     private func tabButton(for tab: AppTab) -> some View {
@@ -130,8 +116,9 @@ struct RootTabsView: View {
                     .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
             }
             .foregroundStyle(isSelected ? Color.white : KeepCleanPalette.ink)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .padding(.vertical, 8)
+            .contentShape(Rectangle())
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -159,7 +146,8 @@ private struct ToastView: View {
     let onDismiss: () -> Void
 
     @State private var progress: CGFloat = 1.0
-    private let duration: Double = 4.0
+    /// Matches the dismiss delay in `AppViewModel.showToast`, which owns dismissal.
+    private var duration: Double { isError ? 8 : 3 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -219,12 +207,8 @@ private struct ToastView: View {
         }
         .frame(maxWidth: 320)
         .onAppear {
-            // Animate the bar to 0 over `duration` seconds, then auto-dismiss
             withAnimation(.linear(duration: duration)) {
                 progress = 0
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-                withAnimation { onDismiss() }
             }
         }
     }

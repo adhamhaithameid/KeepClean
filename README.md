@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://adhamhaithameid.github.io/keep-clean/">Website</a> · <a href="https://github.com/adhamhaithameid/keep-clean/releases">Download</a> · <a href="docs/install-from-github.md">Install Guide</a> · <a href="docs/faq.md">FAQ</a>
+  <a href="https://keepclean.adhamhaithameid.is-a.dev/">Website</a> · <a href="https://github.com/adhamhaithameid/KeepClean/releases">Download</a> · <a href="docs/install-from-github.md">Install Guide</a> · <a href="docs/faq.md">FAQ</a>
 </p>
 
 ---
@@ -18,13 +18,28 @@
 
 Every time you wipe down your MacBook, stray keypresses open apps, move windows, and type gibberish. KeepClean solves this in one click — disable the built-in keyboard (and optionally the trackpad), clean your Mac, then re-enable everything instantly.
 
-- **No accounts, no analytics, no internet required.** Runs entirely offline.
+- **No accounts, no analytics.** Works offline; it goes online only for updates you ask for.
 - **Lightweight and native.** Built with Swift and SwiftUI.
 - **Safe by design.** Keyboard-only mode keeps the trackpad active, and timed mode always auto-recovers.
 
 ## Quick Start
 
-1. Download the latest [release](https://github.com/adhamhaithameid/keep-clean/releases) (`.dmg` or `.zip`).
+Install with Homebrew:
+
+```bash
+brew tap adhamhaithameid/keepclean https://github.com/adhamhaithameid/KeepClean
+brew install --cask keepclean
+```
+
+Or with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/adhamhaithameid/KeepClean/main/script/install.sh | bash
+```
+
+Or by hand:
+
+1. Download the latest [release](https://github.com/adhamhaithameid/KeepClean/releases): `KeepClean-universal.dmg` (any Mac), `-arm64` (Apple silicon), `-x86_64` (Intel), or `KeepClean.pkg` (unsigned: macOS blocks it until you allow it in Privacy & Security).
 2. Move `KeepClean.app` to your Applications folder.
 3. Open it — the one-time setup screen guides you through granting two permissions:
    - **Accessibility** — lets the app intercept keyboard events.
@@ -32,7 +47,7 @@ Every time you wipe down your MacBook, stray keypresses open apps, move windows,
 4. Click **Disable Keyboard** and start cleaning.
 
 > [!TIP]
-> If macOS warns about an unsigned app: right-click `KeepClean.app` → **Open** → click **Open** in the dialog.
+> If macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**. KeepClean is not notarized by Apple.
 
 ## Features
 
@@ -42,12 +57,28 @@ Turns off only the built-in keyboard. The trackpad stays fully active, so you ca
 
 ### 🧼 Disable Keyboard + Trackpad
 
-Turns off both for a configurable timer (15–180 seconds). Everything is restored automatically when the countdown finishes. Perfect for a thorough screen and keyboard wipe.
+Turns off both for a configurable timer (15–300 seconds). Everything is restored automatically when the countdown finishes. Perfect for a thorough screen and keyboard wipe.
 
 ### ⚙️ Settings
 
 - Choose your preferred timer duration.
 - Toggle **auto-start** to begin keyboard-only cleaning the moment you open the app.
+
+### 📊 Stats
+
+Sessions, total time, day streak, level and achievements. Stored only on your Mac.
+
+### 🗣️ Siri and Shortcuts (macOS 13+)
+
+Actions: **Start Full Clean**, **Disable Keyboard**, **Re-enable Input**, **Get Cleaning Stats**. Say "Start a full clean with KeepClean".
+
+### 🔔 Notifications
+
+Session finished, achievement unlocked, and an optional weekly cleaning reminder.
+
+### 🔄 Updates
+
+**KeepClean → Check for Updates…**. Automatic checks are off until you turn them on.
 
 ### ℹ️ About
 
@@ -94,13 +125,13 @@ KeepClean is deliberately conservative:
 ## Build From Source
 
 ```bash
-git clone https://github.com/adhamhaithameid/keep-clean.git
-cd keep-clean
+git clone https://github.com/adhamhaithameid/KeepClean.git
+cd KeepClean
 xcodegen generate
 xcodebuild -project KeepClean.xcodeproj -scheme KeepClean -configuration Release build
 ```
 
-**Requirements:** macOS 13.0 (Ventura) or later · Xcode 15+ · [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+**Requirements:** macOS 12.0 (Monterey) or later, Apple silicon or Intel · Xcode 16+ · [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## Support
 

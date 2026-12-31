@@ -7,15 +7,15 @@ KeepClean is designed to stay small, local, and easy to trust.
 - ❌ No user accounts
 - ❌ No analytics or telemetry
 - ❌ No cloud sync or storage
-- ❌ No background networking
+- ❌ No background networking, unless you turn on automatic update checks
 - ❌ No data collection of any kind
-- ❌ No auto-update framework
 
 ## What KeepClean Does
 
 - ✅ Runs entirely on your Mac
+- ✅ Updates with [Sparkle](https://sparkle-project.org): contacts GitHub only when you choose **Check for Updates**, or daily if you turn automatic checks on. No system profile is sent.
 - ✅ Uses Apple's native frameworks (Swift, SwiftUI, ApplicationServices)
-- ✅ Stores only your chosen settings (timer duration, auto-start preference) in local UserDefaults
+- ✅ Stores your settings and cleaning stats (sessions, dates, streaks) in local UserDefaults
 - ✅ The About tab has links to GitHub and support pages — these only open if you click them
 
 ## Why It Needs Permissions
@@ -30,4 +30,4 @@ The app never reads what you type. It only suppresses keyboard/trackpad events �
 
 ## Open Source
 
-KeepClean's source code is publicly available on [GitHub](https://github.com/adhamhaithameid/keep-clean) under the [PolyForm Noncommercial 1.0.0](../LICENSE.md) license. You can read every line of code to verify these claims.
+KeepClean's source code is publicly available on [GitHub](https://github.com/adhamhaithameid/KeepClean) under the [PolyForm Noncommercial 1.0.0](../LICENSE.md) license. You can read every line of code to verify these claims.

@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsTabView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var model: AppViewModel
+    @EnvironmentObject private var updates: UpdateController
     let openPrivacyAndSecurity: () -> Void
     let hasAccessibility: Bool
     let hasInputMonitoring: Bool
@@ -47,7 +48,7 @@ struct SettingsTabView: View {
                         Text("\(settings.fullCleanDurationSeconds)s")
                             .font(.system(size: 15, weight: .medium, design: .monospaced))
                             .foregroundStyle(KeepCleanPalette.teal)
-                            .contentTransition(.numericText())
+                            .numericTransition()
                             .animation(
                                 .spring(response: 0.35), value: settings.fullCleanDurationSeconds
                             )
@@ -106,6 +107,22 @@ struct SettingsTabView: View {
                             if enabled { model.requestNotificationPermission() }
                         }
                     }
+
+                    Divider().opacity(0.3)
+
+                    Toggle(isOn: $settings.weeklyReminderEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly cleaning reminder")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(KeepCleanPalette.ink)
+                            Text("Mondays at 10:00")
+                                .font(KeepCleanType.caption)
+                                .foregroundStyle(KeepCleanPalette.mutedInk)
+                        }
+                    }
+                    .tint(KeepCleanPalette.teal)
+                    .accessibilityIdentifier("settings.weeklyReminderToggle")
+                    .onChange(of: settings.weeklyReminderEnabled) { model.setWeeklyReminder($0) }
 
                     Divider().opacity(0.3)
 
@@ -193,40 +210,31 @@ struct SettingsTabView: View {
                     }
                 }
 
-                // MARK: Stats + History (#21 / #10)
+                // MARK: Updates
                 KeepCleanPanel {
                     HStack {
-                        Text("Usage")
+                        Text("Updates")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(KeepCleanPalette.ink)
                         Spacer()
-                        if !settings.sessionHistory.isEmpty {
-                            Button("Clear") {
-                                settings.sessionHistory = []
-                                settings.totalCompletedSessions = 0
-                                settings.totalLockedSeconds = 0
-                            }
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(KeepCleanPalette.danger)
-                            .buttonStyle(.plain)
+                        Button("Check Now") { updates.checkForUpdates() }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(!updates.isAvailable)
+                            .accessibilityIdentifier("settings.checkForUpdates")
+                    }
+                    Divider().opacity(0.5)
+                    Toggle(isOn: $updates.automaticallyChecks) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Check automatically")
+                                .font(.system(size: 13, weight: .medium))
+                            Text("Contacts GitHub once a day. Off by default.")
+                                .font(KeepCleanType.caption)
+                                .foregroundStyle(KeepCleanPalette.mutedInk)
                         }
                     }
-
-                    Divider().opacity(0.5)
-
-                    UsageStatsCard(
-                        totalSessions: settings.totalCompletedSessions,
-                        totalLockSeconds: settings.totalLockedSeconds
-                    )
-
-                    if !settings.sessionHistory.isEmpty {
-                        Divider().opacity(0.3)
-                        SessionHistoryView(
-                            sessions: settings.sessionHistory,
-                            totalSessions: settings.totalCompletedSessions,
-                            totalLockSeconds: settings.totalLockedSeconds
-                        )
-                    }
+                    .tint(KeepCleanPalette.teal)
+                    .disabled(!updates.isAvailable)
                 }
 
                 Spacer(minLength: 8)
@@ -268,6 +276,7 @@ struct SettingsTabView: View {
         hasAccessibility: true,
         hasInputMonitoring: false
     )
+    .environmentObject(UpdateController(enabled: false))
     .padding()
     .frame(width: 520)
 }

@@ -41,6 +41,8 @@ final class AppSettings: ObservableObject {
         static let totalSessions = "totalCompletedSessions"
         static let totalLockSeconds = "totalLockedSeconds"
         static let emergencyStopEnabled = "emergencyStopEnabled"
+        static let weeklyReminder = "weeklyCleanReminderEnabled"
+        static let cleanDays = "cleanDayKeys"
     }
 
     private let userDefaults: UserDefaults
@@ -87,6 +89,21 @@ final class AppSettings: ObservableObject {
         didSet { userDefaults.set(emergencyStopEnabled, forKey: Keys.emergencyStopEnabled) }
     }
 
+    @Published var weeklyReminderEnabled: Bool {
+        didSet { userDefaults.set(weeklyReminderEnabled, forKey: Keys.weeklyReminder) }
+    }
+
+    /// Kept apart from `sessionHistory`, which holds only the last 100 sessions.
+    @Published private(set) var cleanDays: Set<String> {
+        didSet { userDefaults.set(cleanDays.sorted(), forKey: Keys.cleanDays) }
+    }
+
+    var progress: CleaningProgress {
+        CleaningProgress(
+            totalSessions: totalCompletedSessions, totalSeconds: totalLockedSeconds,
+            cleanDays: cleanDays)
+    }
+
     // MARK: - Session History
 
     @Published var sessionHistory: [StoredSession] {
@@ -125,16 +142,19 @@ final class AppSettings: ObservableObject {
         self.emergencyStopEnabled =
             userDefaults.object(forKey: Keys.emergencyStopEnabled) as? Bool ?? true
 
+        self.weeklyReminderEnabled = userDefaults.bool(forKey: Keys.weeklyReminder)
         self.totalCompletedSessions = userDefaults.integer(forKey: Keys.totalSessions)
         self.totalLockedSeconds = userDefaults.integer(forKey: Keys.totalLockSeconds)
 
-        if let data = userDefaults.data(forKey: Keys.sessionHistory),
-            let decoded = try? JSONDecoder().decode([StoredSession].self, from: data)
-        {
-            self.sessionHistory = decoded
-        } else {
-            self.sessionHistory = []
-        }
+        let history =
+            userDefaults.data(forKey: Keys.sessionHistory)
+            .flatMap { try? JSONDecoder().decode([StoredSession].self, from: $0) } ?? []
+        self.sessionHistory = history
+
+        // Upgrades from 1.0 have history but no day list yet; seed it so streaks start right.
+        self.cleanDays = Set(
+            userDefaults.stringArray(forKey: Keys.cleanDays)
+                ?? history.map { CleaningProgress.dayKey($0.startedAt) })
 
         userDefaults.set(self.fullCleanDurationSeconds, forKey: Keys.duration)
         userDefaults.set(self.autoStartKeyboardDisableOnLaunch, forKey: Keys.autoStart)
@@ -148,9 +168,17 @@ final class AppSettings: ObservableObject {
             startedAt: Date(), durationSeconds: durationSeconds
         )
         sessionHistory.insert(session, at: 0)
-        if sessionHistory.count > 20 { sessionHistory = Array(sessionHistory.prefix(20)) }
+        if sessionHistory.count > 100 { sessionHistory = Array(sessionHistory.prefix(100)) }
+        cleanDays.insert(CleaningProgress.dayKey(session.startedAt))
         totalCompletedSessions += 1
         totalLockedSeconds += durationSeconds
+    }
+
+    func resetStats() {
+        sessionHistory = []
+        cleanDays = []
+        totalCompletedSessions = 0
+        totalLockedSeconds = 0
     }
 
     // MARK: - Helpers

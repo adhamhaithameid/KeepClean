@@ -37,6 +37,40 @@ final class AppViewModelTests: XCTestCase {
         XCTAssertEqual(model.statusMessage, "Built-in input ready.")
     }
 
+    func testKeyboardCanBeReenabledAfterPermissionIsRevoked() async {
+        let model = makeModel()
+        await model.toggleKeyboardLock()
+        model.setPermissionsForTesting(accessibility: false, inputMonitoring: false)
+
+        await model.toggleKeyboardLock()
+
+        XCTAssertFalse(model.isKeyboardLocked)
+        XCTAssertNil(model.activeSession)
+    }
+
+    func testKeyboardLockIsNotStackedOnAFullClean() async {
+        let model = makeModel()
+        await model.startTimedFullClean()
+
+        await model.toggleKeyboardLock()
+
+        XCTAssertFalse(model.isKeyboardLocked)
+        XCTAssertEqual(model.activeSession?.target, .keyboardAndTrackpad)
+        model.handleAppTermination()
+    }
+
+    func testSimultaneousTogglesAcquireOnlyOneLock() async {
+        let controller = TestBuiltInInputController(availability: "Built-in input ready.")
+        let model = makeModel(inputController: controller)
+
+        async let first: Void = model.toggleKeyboardLock()
+        async let second: Void = model.toggleKeyboardLock()
+        _ = await (first, second)
+
+        let targets = await controller.recordedTargets()
+        XCTAssertEqual(targets, [.keyboard])
+    }
+
     func testToggleKeyboardLockSurfacesPermissionErrors() async {
         let controller = TestBuiltInInputController(
             availability: "Built-in input ready.",

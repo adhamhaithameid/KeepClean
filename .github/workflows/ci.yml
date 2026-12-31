@@ -6,103 +6,65 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# `bash` turns on pipefail; the default shell would hide xcodebuild failures behind the pipe.
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  build-and-test:
-    name: Build & Test
-    runs-on: macos-15
-
+  test:
+    name: Test (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple silicon, Intel, and the newest hosted macOS.
+        runner: [macos-15, macos-15-intel, macos-26]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Generate Xcode project
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec project.yml
+      - name: Unit tests
         run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
-
-      - name: Build
-        run: |
-          xcodebuild \
-            -project KeepClean.xcodeproj \
-            -scheme KeepClean \
+          xcodebuild test \
+            -project KeepClean.xcodeproj -scheme KeepClean \
             -destination 'platform=macOS' \
-            -configuration Release \
-            build \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=NO \
-            | xcpretty
-
-      - name: Test
+            -only-testing:KeepCleanTests \
+            CODE_SIGN_IDENTITY=-
+      # Hosted runners have UI automation enabled; developer Macs ask for a password.
+      - name: UI tests
         run: |
-          xcodebuild \
-            -project KeepClean.xcodeproj \
-            -scheme KeepClean \
+          xcodebuild test \
+            -project KeepClean.xcodeproj -scheme KeepClean \
             -destination 'platform=macOS' \
-            -configuration Debug \
-            test \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=NO \
-            | xcpretty
+            -only-testing:KeepCleanUITests \
+            CODE_SIGN_IDENTITY=-
 
-  release-dmg:
-    name: Build Release DMG
+  package:
+    name: Package all architectures
     runs-on: macos-15
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: build-and-test
-
+    needs: test
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Install tools
-        run: brew install xcodegen create-dmg
-
-      - name: Generate project
-        run: xcodegen generate --spec project.yml
-
-      - name: Archive
-        run: |
-          xcodebuild \
-            -project KeepClean.xcodeproj \
-            -scheme KeepClean \
-            -configuration Release \
-            -archivePath build/KeepClean.xcarchive \
-            archive \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=NO
-
-      - name: Export app
-        run: |
-          xcodebuild \
-            -exportArchive \
-            -archivePath build/KeepClean.xcarchive \
-            -exportPath build/Export \
-            -exportOptionsPlist ExportOptions.plist \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO
-
-      - name: Create DMG
-        run: |
-          create-dmg \
-            --volname "KeepClean" \
-            --window-pos 200 120 \
-            --window-size 600 400 \
-            --icon-size 100 \
-            --icon "KeepClean.app" 175 190 \
-            --hide-extension "KeepClean.app" \
-            --app-drop-link 425 190 \
-            "build/KeepClean.dmg" \
-            "build/Export/"
-
-      - name: Upload DMG artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: KeepClean-dmg
-          path: build/KeepClean.dmg
+          fetch-depth: 0 # the build number is the commit count
+      - run: brew install xcodegen
+      - run: ./script/make_installers.sh
+      - name: Check architectures and minimum macOS
+        run: |
+          bin=release/KeepClean.app/Contents/MacOS/KeepClean
+          lipo "$bin" -verify_arch arm64 x86_64
+          vtool -show-build "$bin" | grep -E 'minos 12\.0'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeepClean-installers
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.pkg
+            release/SHA256SUMS.txt
           retention-days: 14

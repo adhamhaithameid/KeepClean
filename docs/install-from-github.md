@@ -2,11 +2,11 @@
 
 ## Download a Ready-Made Build
 
-1. Go to the [Releases page](https://github.com/adhamhaithameid/keep-clean/releases).
+1. Go to the [Releases page](https://github.com/adhamhaithameid/KeepClean/releases).
 2. Download either:
    - the **`.dmg`** — drag-to-Applications installer window
    - the **`.zip`** — plain archive, move `KeepClean.app` to Applications yourself
-3. If macOS warns about an unsigned app, right-click `KeepClean.app` → **Open** → click **Open** in the dialog.
+3. If macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**. KeepClean is not notarized by Apple.
 
 ## First Launch
 
@@ -32,13 +32,13 @@ That's it. For a more thorough test, run the [Post-Install Checklist](manual-tes
 If you prefer building from source:
 
 ```bash
-git clone https://github.com/adhamhaithameid/keep-clean.git
-cd keep-clean
+git clone https://github.com/adhamhaithameid/KeepClean.git
+cd KeepClean
 xcodegen generate
 xcodebuild -project KeepClean.xcodeproj -scheme KeepClean -configuration Release build
 ```
 
-**Requirements:** macOS 13.0+ · Xcode 15+ · [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+**Requirements:** macOS 12.0+ · Xcode 16+ · [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## If Something Goes Wrong
 

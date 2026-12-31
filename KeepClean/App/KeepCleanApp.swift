@@ -4,11 +4,13 @@ import SwiftUI
 @main
 struct KeepCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = AppEnvironment.makeViewModel()
+    @StateObject private var model = AppEnvironment.shared
+    @StateObject private var updates = UpdateController()
 
     var body: some Scene {
         WindowGroup {
             ContentGateView(model: model)
+                .environmentObject(updates)
                 .frame(width: 520, height: 520)
                 .onAppear {
                     appDelegate.onWillTerminate = { model.handleAppTermination() }
@@ -16,7 +18,39 @@ struct KeepCleanApp: App {
                 }
         }
         .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updates.checkForUpdates() }
+                    .disabled(!updates.isAvailable)
+            }
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { model.selectedTab = .settings }
+                    .keyboardShortcut(",", modifiers: .command)
+            }
+            CommandGroup(replacing: .newItem) {}
+            CommandMenu("Cleaning") {
+                Button(model.isKeyboardLocked ? "Re-enable Keyboard" : "Disable Keyboard") {
+                    model.selectedTab = .clean
+                    Task { await model.toggleKeyboardLock() }
+                }
+                .keyboardShortcut("k", modifiers: .command)
+                .disabled(!model.canToggleKeyboard)
+                Button("Start Full Clean") {
+                    model.selectedTab = .clean
+                    Task { await model.startTimedFullClean() }
+                }
+                .keyboardShortcut("f", modifiers: .command)
+                .disabled(!model.canStartTimedClean)
+                Button("Repeat Last Session") { model.repeatLastSession() }
+                    .keyboardShortcut("r", modifiers: .command)
+                Divider()
+                ForEach(Array(AppTab.allCases.enumerated()), id: \.element) { index, tab in
+                    Button("Show \(tab.title)") { model.selectedTab = tab }
+                        .keyboardShortcut(
+                            KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                }
+            }
+        }
     }
 }
 
@@ -53,13 +87,21 @@ private struct ContentGateView: View {
                     .sheet(isPresented: $showRevokedInterstitial) {
                         PermissionRevokedInterstitialView {
                             showRevokedInterstitial = false
-                            model.settings.setupCompleted = false
+                            // The setup screen has no Re-enable button, so release first.
+                            Task {
+                                await model.handleEmergencyStop()
+                                model.settings.setupCompleted = false
+                            }
                         }
                     }
             } else {
                 SetupGateView(model: model)
             }
         }
+        // Re-check after the user returns from System Settings.
+        .onReceive(
+            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+        ) { _ in model.refreshPermissions() }
         .onAppear {
             // BUG FIX: Only check permissions on FIRST launch (setupCompleted == false).
             // Once the user has completed setup and we've stored setupCompleted=true,
@@ -123,9 +165,19 @@ private struct PermissionChangeModifier: ViewModifier {
         }
         dropDebounce?.cancel()
         dropDebounce = Task {
-            try? await Task.sleep(for: .milliseconds(1500))
+            try? await Task.sleep(seconds: 1.5)
             guard !Task.isCancelled else { return }
             await MainActor.run { onDrop(true) }
+        }
+    }
+}
+
+extension Scene {
+    fileprivate func fixedContentSize() -> some Scene {
+        if #available(macOS 13.0, *) {
+            return windowResizability(.contentSize)
+        } else {
+            return self
         }
     }
 }

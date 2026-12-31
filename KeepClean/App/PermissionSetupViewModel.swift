@@ -92,7 +92,7 @@ final class PermissionSetupViewModel: ObservableObject {
         guard pollTask == nil else { return }
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(seconds: 1)
                 self?.refresh()
             }
         }
@@ -114,7 +114,7 @@ final class PermissionSetupViewModel: ObservableObject {
         overrideTimerTask?.cancel()
         overrideTimerTask = Task { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(for: .seconds(overrideTimerDelay))
+            try? await Task.sleep(seconds: overrideTimerDelay)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 // Only show override if detection still hasn't confirmed the grant.

@@ -21,6 +21,6 @@ struct HelperProcessLauncher {
     }
 
     private static func defaultHelperURL() -> URL? {
-        Bundle.main.bundleURL.appending(path: "Contents/Helpers/KeepCleanHelper")
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/KeepCleanHelper")
     }
 }

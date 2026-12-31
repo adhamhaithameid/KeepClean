@@ -1,6 +1,9 @@
 import Foundation
 
 enum AppEnvironment {
+    /// The one model the window, menus and App Intents all drive.
+    @MainActor static let shared = makeViewModel()
+
     @MainActor
     static func makeViewModel() -> AppViewModel {
         let overrides = LaunchOverrides.current

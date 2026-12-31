@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 /// UI tests for KeepClean.
@@ -78,9 +79,10 @@ final class KeepCleanUITests: XCTestCase {
 
     func testAutoStartCountdownCanBeCanceled() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_MOCK_INPUT", "UITEST_AUTOSTART_ON"]
+        app.launchArguments += ["-UITEST_MOCK_INPUT", "YES", "-UITEST_AUTOSTART_ON", "YES"]
         app.launch()
         app.activate()
+        showWindow(app)
 
         let window = app.windows.element(boundBy: 0)
 
@@ -136,9 +138,21 @@ final class KeepCleanUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments.append("UITEST_MOCK_INPUT")
+        app.launchArguments += ["-UITEST_MOCK_INPUT", "YES"]
         app.launch()
         app.activate()
+        showWindow(app)
         return app
+    }
+
+    /// An app launched by XCUITest gets no "reopen" event, so SwiftUI shows no window.
+    /// Opening the running bundle sends that event.
+    private func showWindow(_ app: XCUIApplication) {
+        guard !app.windows.firstMatch.waitForExistence(timeout: 3),
+              let url = NSRunningApplication
+                  .runningApplications(withBundleIdentifier: "com.adhamhaithameid.keepclean")
+                  .first?.bundleURL
+        else { return }
+        NSWorkspace.shared.open(url)
     }
 }

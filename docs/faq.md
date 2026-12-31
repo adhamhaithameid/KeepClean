@@ -18,7 +18,7 @@ No. Closing the main window fully quits the app and restores all input immediate
 
 ## Does it connect to the internet?
 
-No. KeepClean has no analytics, no sync, and no network activity. The only web actions are links you choose to open from the About tab.
+Only for updates. **Check for Updates** contacts GitHub, and so does the automatic check if you turn it on (off by default). No analytics, no sync.
 
 ## What happens if macOS denies a permission?
 
@@ -39,4 +39,4 @@ No. External devices always work. The power button and Force Quit (⌘⌥⎋) al
 
 ## What macOS versions are supported?
 
-macOS 13.0 (Ventura) and later.
+macOS 12.0 (Monterey) and later, on Apple silicon and Intel. Siri and Shortcuts actions need macOS 13.

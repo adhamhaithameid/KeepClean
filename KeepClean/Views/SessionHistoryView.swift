@@ -4,8 +4,6 @@ import SwiftUI
 
 struct SessionHistoryView: View {
     let sessions: [StoredSession]
-    let totalSessions: Int
-    let totalLockSeconds: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -99,7 +97,7 @@ struct UsageStatsCard: View {
             Text(value)
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(KeepCleanPalette.teal)
-                .contentTransition(.numericText())  // #6 number flip
+                .numericTransition()
                 .animation(.spring(response: 0.4), value: value)
 
             Text(label)
@@ -118,7 +116,7 @@ struct UsageStatsCard: View {
     let s2 = StoredSession(id: UUID(), mode: .keyboard, startedAt: Date().addingTimeInterval(-10800), durationSeconds: 90)
     let sessions: [StoredSession] = [s0, s1, s2]
     return KeepCleanPanel {
-        SessionHistoryView(sessions: sessions, totalSessions: 42, totalLockSeconds: 11520)
+        SessionHistoryView(sessions: sessions)
     }
     .padding()
     .frame(width: 480)
