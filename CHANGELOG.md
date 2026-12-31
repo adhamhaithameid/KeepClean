@@ -2,6 +2,12 @@
 
 All notable changes to KeepClean are documented here.
 
+## 1.1.1
+
+### Fixed
+
+- The window is the size of its content; 1.1.0 showed dark bars on both sides.
+
 ## 1.1.0
 
 ### Added

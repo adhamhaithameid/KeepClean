@@ -18,6 +18,7 @@ struct KeepCleanApp: App {
                 }
         }
         .windowStyle(.hiddenTitleBar)
+        .fixedContentSize()
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updates.checkForUpdates() }
