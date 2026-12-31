@@ -1,6 +1,6 @@
 cask "keepclean" do
   version "1.1.0"
-  sha256 :no_check # replaced by the release workflow
+  sha256 "ccccda980933bd842e18b0c03ce013a9cfbcd3c6b7b926fad3dff797836f6091"
 
   url "https://github.com/adhamhaithameid/KeepClean/releases/download/v#{version}/KeepClean-universal.dmg"
   name "KeepClean"
